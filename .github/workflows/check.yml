@@ -1,0 +1,23 @@
+name: Check skill kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Validate bundled skills and examples
+        run: python scripts/validate_repo.py
+      - name: Test image inspection and style saving
+        run: python -m unittest discover -s tests -v

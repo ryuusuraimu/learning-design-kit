@@ -1,0 +1,4 @@
+interface:
+  display_name: "Save Slide Style"
+  short_description: "Save approved design choices as a personal skill"
+  default_prompt: "Use $save-slide-style to turn the slide design choices I approved into an independent reusable skill."

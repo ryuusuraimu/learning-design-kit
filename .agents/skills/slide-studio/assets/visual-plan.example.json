@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "project": "example-only",
+  "images": [
+    {
+      "id": "cover-ribbon",
+      "slide": 1,
+      "purpose": "試作を整理して一つの形にする過程を表す",
+      "placement": {"x": 0.60, "y": 0.15, "width": 0.34, "height": 0.70, "unit": "slide_fraction"},
+      "text_safe_area": "左側55%は見出しと説明に使う",
+      "subject_composition": "画像の中央に全体を収め、左へ流れる形、端に余白",
+      "background": "transparent",
+      "aspect_ratio": "4:5",
+      "art_direction": "方向性のあるヘアラインのアルミ、柔らかい左上光、銀と小さな橙色の反射",
+      "model_requested": "Nano Banana 3 (Antigravity built-in)",
+      "model_used": null,
+      "output": "assets/cover-ribbon.png",
+      "user_agreement": {"approved": false, "note": "使用ページ、位置、背景を利用者と合意してから生成する"},
+      "status": "proposal",
+      "prompt": null,
+      "alpha_check": "not_run",
+      "visual_check": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スライドの制作を始める</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1e9;--ink:#202b29;--accent:#a83b20;--muted:#515a55;--line:#c8c9bd;--scale:1}
+*{box-sizing:border-box}body{margin:0;background:#dddcd5;color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;line-break:strict;word-break:normal}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #075cba;outline-offset:4px}button:disabled{opacity:.4;cursor:default}
+.viewport{height:calc(100vh - 64px);min-height:240px;display:grid;place-items:center;overflow:hidden}
+.deck{width:1600px;height:900px;transform:scale(var(--scale));transform-origin:center;flex:none}
+.slide{position:relative;width:1600px;height:900px;padding:76px 94px 68px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.slide[hidden]{display:none}.kicker{margin:0 0 30px;font-size:24px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+h1,h2{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-weight:600;letter-spacing:-.035em;line-height:1.35;text-wrap:balance}
+h1{font-size:88px}h2{font-size:66px}.lead{font-size:34px;line-height:1.8;max-width:1000px;margin:36px 0 0}.caption{font-size:24px;line-height:1.6;color:var(--muted)}
+.folio{position:absolute;bottom:38px;left:94px;right:94px;display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:16px;font-size:21px;color:var(--muted)}
+.accent{color:var(--accent)}.speaker-notes{display:none}.toolbar{height:64px;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:12px;background:#202b29;color:#fff}
+.toolbar button{border:1px solid #69716d;border-radius:3px;padding:7px 12px;background:transparent;color:#fff;font-size:14px;white-space:nowrap}.counter{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.notes-panel{position:fixed;bottom:70px;right:20px;max-width:580px;max-height:45vh;overflow:auto;background:#fff;color:#202b29;padding:22px;box-shadow:0 8px 30px #0003;line-height:1.8;z-index:10}.notes-panel[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+noscript p{margin:20px}body.no-script .viewport{display:block;overflow:auto;height:auto}body.no-script .deck{transform:none;height:auto}body.no-script .slide{margin-bottom:24px}body.no-script .toolbar{display:none}
+@media(max-width:600px){.toolbar{gap:5px;padding:8px}.toolbar button{padding:6px;font-size:12px}.counter{min-width:54px}.notes-panel{left:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@page{size:16in 9in;margin:0}
+@media print{html,body{margin:0;background:white}.viewport{display:block;height:auto;overflow:visible}.deck{transform:none;width:16in;height:auto}.slide,.slide[hidden]{display:flex!important;width:1600px;height:900px;zoom:.96;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.slide:last-child{break-after:auto;page-break-after:auto}.toolbar,.notes-panel,.speaker-notes,noscript,.sr-only{display:none!important}}
+</style>
+</head>
+<body class="no-script">
+<noscript><p>JavaScriptが無効のため、全ページを縦に表示しています。</p></noscript>
+<div class="viewport"><main class="deck" aria-label="スライド">
+<!-- SLIDES_START -->
+<section class="slide" aria-labelledby="slide-1-title">
+  <p class="kicker">制作の土台</p>
+  <h1 id="slide-1-title">ここに、聞き手へ<br>伝えたい一文を。</h1>
+  <p class="lead">内容、読み手、使う場面を決めてから、<br>文字と図の関係を設計します。</p>
+  <footer class="folio"><span>このページは動作を確認するための土台です</span><span>01</span></footer>
+  <aside class="speaker-notes">実際の資料では、最初に質問して条件を確認します。キーボードの矢印、Home、Endで移動できます。</aside>
+</section>
+<!-- SLIDES_END -->
+</main></div>
+<nav class="toolbar" aria-label="スライド操作">
+ <button id="prev" type="button" aria-label="前のスライド">← 前へ</button>
+ <span class="counter" aria-live="polite" aria-atomic="true"></span>
+ <button id="next" type="button" aria-label="次のスライド">次へ →</button>
+ <button id="notes" type="button" aria-expanded="false" aria-controls="notes-panel">発表メモ</button>
+ <button id="fullscreen" type="button">全画面</button>
+ <button id="print" type="button">PDF印刷</button>
+</nav>
+<aside id="notes-panel" class="notes-panel" aria-label="発表メモ" hidden></aside>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ 'use strict';
+ document.body.classList.remove('no-script');
+ const slides=Array.from(document.querySelectorAll('.slide'));
+ const prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.querySelector('.counter');
+ const notes=document.getElementById('notes'),panel=document.getElementById('notes-panel'),fs=document.getElementById('fullscreen');
+ const status=document.getElementById('status');
+ let current=0;
+ function show(index){
+  current=Math.min(Math.max(0,index),slides.length-1);
+  slides.forEach((slide,i)=>{slide.hidden=i!==current;slide.inert=i!==current;slide.setAttribute('aria-hidden',String(i!==current));});
+  counter.textContent=`${current+1} / ${slides.length}`;
+  prev.disabled=current===0;next.disabled=current===slides.length-1;
+  panel.textContent=slides[current].querySelector('.speaker-notes')?.textContent||'このページのメモはありません。';
+  try{history.replaceState(null,'',`#slide-${current+1}`);}catch(_){/* Some file viewers restrict History API. */}
+ }
+ function fit(){const v=document.querySelector('.viewport');document.documentElement.style.setProperty('--scale',Math.min(v.clientWidth/1600,v.clientHeight/900));}
+ function fromHash(){const match=location.hash.match(/^#slide-(\d+)$/);show(match?Number(match[1])-1:0);}
+ prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));
+ notes.addEventListener('click',()=>{panel.hidden=!panel.hidden;notes.setAttribute('aria-expanded',String(!panel.hidden));});
+ fs.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await document.documentElement.requestFullscreen();}}catch(_){status.textContent='この環境では全画面に切り替えられません。ブラウザの全画面表示を利用してください。';}});
+ document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'全画面を終了':'全画面';fit();});
+ document.getElementById('print').addEventListener('click',()=>window.print());
+ window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(['ArrowRight','PageDown','ArrowLeft','PageUp','Home','End'].includes(event.key))event.preventDefault();
+  if(event.key==='ArrowRight'||event.key==='PageDown')show(current+1);
+  if(event.key==='ArrowLeft'||event.key==='PageUp')show(current-1);
+  if(event.key==='Home')show(0);if(event.key==='End')show(slides.length-1);
+  if(event.key==='Escape'){panel.hidden=true;notes.setAttribute('aria-expanded','false');}
+ });
+ window.addEventListener('resize',fit);window.addEventListener('hashchange',fromHash);
+ fromHash();fit();
+})();
+</script>
+</body>
+</html>

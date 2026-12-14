@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slide Studio"
+  short_description: "Question-first Japanese slides with intentional design"
+  default_prompt: "Use $slide-studio to ask about my audience and goals, then create personalized slides."

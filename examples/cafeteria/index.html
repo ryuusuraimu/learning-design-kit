@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学食の待ち時間を、数字で見てみる</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1e9;--ink:#202b29;--accent:#a83b20;--muted:#515a55;--line:#c8c9bd;--scale:1}
+*{box-sizing:border-box}body{margin:0;background:#dddcd5;color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;line-break:strict;word-break:normal}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #075cba;outline-offset:4px}button:disabled{opacity:.4;cursor:default}
+.viewport{height:calc(100vh - 64px);min-height:240px;display:grid;place-items:center;overflow:hidden}
+.deck{width:1600px;height:900px;transform:scale(var(--scale));transform-origin:center;flex:none}
+.slide{position:relative;width:1600px;height:900px;padding:76px 94px 68px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.slide[hidden]{display:none}.kicker{margin:0 0 30px;font-size:24px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+h1,h2{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-weight:600;letter-spacing:-.035em;line-height:1.35;text-wrap:balance}
+h1{font-size:88px}h2{font-size:66px}.lead{font-size:34px;line-height:1.8;max-width:1000px;margin:36px 0 0}.caption{font-size:24px;line-height:1.6;color:var(--muted)}
+.folio{position:absolute;bottom:38px;left:94px;right:94px;display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:16px;font-size:21px;color:var(--muted)}
+.accent{color:var(--accent)}.speaker-notes{display:none}.toolbar{height:64px;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:12px;background:#202b29;color:#fff}
+.toolbar button{border:1px solid #69716d;border-radius:3px;padding:7px 12px;background:transparent;color:#fff;font-size:14px;white-space:nowrap}.counter{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.notes-panel{position:fixed;bottom:70px;right:20px;max-width:580px;max-height:45vh;overflow:auto;background:#fff;color:#202b29;padding:22px;box-shadow:0 8px 30px #0003;line-height:1.8;z-index:10}.notes-panel[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+noscript p{margin:20px}body.no-script .viewport{display:block;overflow:auto;height:auto}body.no-script .deck{transform:none;height:auto}body.no-script .slide{margin-bottom:24px}body.no-script .toolbar{display:none}
+@media(max-width:600px){.toolbar{gap:5px;padding:8px}.toolbar button{padding:6px;font-size:12px}.counter{min-width:54px}.notes-panel{left:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@page{size:16in 9in;margin:0}
+@media print{html,body{margin:0;background:white}.viewport{display:block;height:auto;overflow:visible}.deck{transform:none;width:16in;height:auto}.slide,.slide[hidden]{display:flex!important;width:1600px;height:900px;zoom:.96;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.slide:last-child{break-after:auto;page-break-after:auto}.toolbar,.notes-panel,.speaker-notes,noscript,.sr-only{display:none!important}}
+
+.cover h1{font-size:90px;max-width:1010px}.cover .lead{margin-top:40px;max-width:900px}.hero-number{position:absolute;right:88px;top:250px;width:320px;display:flex;flex-direction:column}.small-label{font-size:24px;color:var(--muted);line-height:1.6}.hero-number .value{font-family:Georgia,"Times New Roman",serif;font-size:210px;letter-spacing:-.09em;line-height:1.25;color:var(--accent);font-variant-numeric:tabular-nums}.unit{font-family:serif;font-size:46px;margin-left:18px;letter-spacing:0}.time-rule{position:absolute;left:95px;right:95px;bottom:166px;display:grid;grid-template-columns:repeat(14,1fr);gap:16px}.time-rule i{height:10px;background:var(--ink)}.time-rule i:nth-child(n+5){background:#b9bbb0}
+.compare h2{font-size:66px}.bars{margin-top:40px;width:1230px}.bar-row{display:grid;grid-template-columns:150px 940px 110px;gap:20px;align-items:center;height:86px}.time{font-size:33px;font-variant-numeric:tabular-nums}.track{height:42px;border-left:2px solid var(--ink)}.bar{height:42px;display:block;background:#4c5e54}.bar.emphasis{background:var(--accent)}.bar-value{font-size:43px;font-variant-numeric:tabular-nums;white-space:nowrap}.bar-value small{font-size:26px}.axis{display:flex;justify-content:space-between;margin-left:170px;width:940px;font-size:22px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line)}.compare .caption{margin-top:22px}
+.conclusion h2{font-size:71px;line-height:1.5;max-width:1030px}.next-observation{position:absolute;right:94px;top:270px;width:310px;border-top:3px solid var(--accent);padding-top:25px}.next-observation p{font-size:39px;line-height:1.7;margin:20px 0 22px}.takeaway{position:absolute;bottom:150px;font-size:38px;margin:0}.takeaway strong{font-weight:700;color:var(--accent)}
+
+</style>
+</head>
+<body class="no-script">
+<noscript><p>JavaScriptが無効のため、全ページを縦に表示しています。</p></noscript>
+<div class="viewport"><main class="deck" aria-label="スライド">
+<!-- SLIDES_START -->
+<section class="slide cover" aria-labelledby="slide-1-title">
+<p class="kicker">演習見本　／　データから伝える</p>
+<h1 id="slide-1-title">学食の待ち時間を、<br>数字で見てみる。</h1>
+<p class="lead">同じ火曜日に、3つの時刻で観測。<br>この記録から、どこまで言えるでしょう。</p>
+<div class="hero-number" aria-label="12時10分の待ち時間、14分"><span class="small-label">12:10 の記録</span><span class="value">14<span class="unit">分</span></span><span class="small-label">入列から会計まで</span></div>
+<div class="time-rule" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer class="folio"><span>練習用の架空データ。実際の学食を調査した結果ではありません。</span><span>01</span></footer>
+<aside class="speaker-notes">問いを読んでもらい、数字と条件が並んでいることを確認します。待ち時間の定義は入列から会計までです。この作例の値はすべて架空で、調査結果ではありません。</aside>
+</section>
+<section class="slide compare" aria-labelledby="slide-2-title">
+<p class="kicker">観測したこと</p>
+<h2 id="slide-2-title">12:50の記録は、<br>12:10より<span class="accent">10分短い。</span></h2>
+<div class="bars" role="img" aria-label="待ち時間の比較。12時10分は14分、12時30分は8分、12時50分は4分。横棒はゼロ起点の同じ尺度。">
+<div class="bar-row"><span class="time">12:10</span><div class="track"><span class="bar" style="width:100%"></span></div><span class="bar-value">14 <small>分</small></span></div>
+<div class="bar-row"><span class="time">12:30</span><div class="track"><span class="bar" style="width:57.142857%"></span></div><span class="bar-value">8 <small>分</small></span></div>
+<div class="bar-row"><span class="time">12:50</span><div class="track"><span class="bar emphasis" style="width:28.571429%"></span></div><span class="bar-value">4 <small>分</small></span></div>
+<div class="axis"><span>0 分</span><span>14 分</span></div>
+</div>
+<p class="caption">同じ日の各時刻に1回ずつ観測。測ったのは、入列から会計までの時間。</p>
+<footer class="folio"><span>計算　14 − 4 = 10分　｜　3回の架空記録</span><span>02</span></footer>
+<aside class="speaker-notes">棒の長さが値に比例しているかを確認します。差は10分ですが、毎日この差が出るとは言っていません。横棒の起点を揃え、時刻と値を近くに置いています。</aside>
+</section>
+<section class="slide conclusion" aria-labelledby="slide-3-title">
+<p class="kicker">まだ言えないこと</p>
+<h2 id="slide-3-title">この3回の記録だけでは、<br>いつも空く時刻は<br>決められない。</h2>
+<div class="next-observation"><span class="small-label">次に確かめる</span><p>別の曜日も、<br>同じ時刻で測る。</p><span class="caption">比較する条件をそろえ、<br>記録を増やす。</span></div>
+<p class="takeaway">数字と一緒に、<strong>観測の条件</strong>を伝える。</p>
+<footer class="folio"><span>この例では、因果関係や統計的な有意差を主張していません。</span><span>03</span></footer>
+<aside class="speaker-notes">観測、計算、一般化を区別する練習です。もう一度1枚目に戻り、何を測った値か、どこまで言えるかを学生の言葉で説明してもらいます。授業での学習効果は未検証です。</aside>
+</section>
+<!-- SLIDES_END -->
+</main></div>
+<nav class="toolbar" aria-label="スライド操作">
+ <button id="prev" type="button" aria-label="前のスライド">← 前へ</button>
+ <span class="counter" aria-live="polite" aria-atomic="true"></span>
+ <button id="next" type="button" aria-label="次のスライド">次へ →</button>
+ <button id="notes" type="button" aria-expanded="false" aria-controls="notes-panel">発表メモ</button>
+ <button id="fullscreen" type="button">全画面</button>
+ <button id="print" type="button">PDF印刷</button>
+</nav>
+<aside id="notes-panel" class="notes-panel" aria-label="発表メモ" hidden></aside>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ 'use strict';
+ document.body.classList.remove('no-script');
+ const slides=Array.from(document.querySelectorAll('.slide'));
+ const prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.querySelector('.counter');
+ const notes=document.getElementById('notes'),panel=document.getElementById('notes-panel'),fs=document.getElementById('fullscreen');
+ const status=document.getElementById('status');
+ let current=0;
+ function show(index){
+  current=Math.min(Math.max(0,index),slides.length-1);
+  slides.forEach((slide,i)=>{slide.hidden=i!==current;slide.inert=i!==current;slide.setAttribute('aria-hidden',String(i!==current));});
+  counter.textContent=`${current+1} / ${slides.length}`;
+  prev.disabled=current===0;next.disabled=current===slides.length-1;
+  panel.textContent=slides[current].querySelector('.speaker-notes')?.textContent||'このページのメモはありません。';
+  try{history.replaceState(null,'',`#slide-${current+1}`);}catch(_){/* Some file viewers restrict History API. */}
+ }
+ function fit(){const v=document.querySelector('.viewport');document.documentElement.style.setProperty('--scale',Math.min(v.clientWidth/1600,v.clientHeight/900));}
+ function fromHash(){const match=location.hash.match(/^#slide-(\d+)$/);show(match?Number(match[1])-1:0);}
+ prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));
+ notes.addEventListener('click',()=>{panel.hidden=!panel.hidden;notes.setAttribute('aria-expanded',String(!panel.hidden));});
+ fs.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await document.documentElement.requestFullscreen();}}catch(_){status.textContent='この環境では全画面に切り替えられません。ブラウザの全画面表示を利用してください。';}});
+ document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'全画面を終了':'全画面';fit();});
+ document.getElementById('print').addEventListener('click',()=>window.print());
+ window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(['ArrowRight','PageDown','ArrowLeft','PageUp','Home','End'].includes(event.key))event.preventDefault();
+  if(event.key==='ArrowRight'||event.key==='PageDown')show(current+1);
+  if(event.key==='ArrowLeft'||event.key==='PageUp')show(current-1);
+  if(event.key==='Home')show(0);if(event.key==='End')show(slides.length-1);
+  if(event.key==='Escape'){panel.hidden=true;notes.setAttribute('aria-expanded','false');}
+ });
+ window.addEventListener('resize',fit);window.addEventListener('hashchange',fromHash);
+ fromHash();fit();
+})();
+</script>
+</body>
+</html>

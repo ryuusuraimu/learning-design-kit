@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "name": "clear-seminar",
+  "description": "大学の短い説明に、落ち着いた文字組みと読みやすい数字を使う。",
+  "user_approved": false,
+  "design": {
+    "palette": {
+      "background": "#F4F1E9",
+      "text": "#202B29",
+      "accent": "#A83B20"
+    },
+    "typography": {
+      "intent": "見出しは落ち着いた明朝、本文はゴシック、数字は比較しやすい字形を選ぶ。",
+      "font_families": [
+        "Yu Mincho",
+        "Hiragino Sans",
+        "Noto Sans CJK JP"
+      ],
+      "fallback": [
+        "system-ui",
+        "serif",
+        "sans-serif"
+      ]
+    },
+    "layouts": [
+      "要点と大きな数値",
+      "同じ尺度でそろえた比較",
+      "結論と次に調べること"
+    ],
+    "tone": "自然な日本語で、観測したことと解釈を区別する。"
+  },
+  "image_direction": {
+    "intent": "内容を理解する手がかりになる画像を、必要な場所に使う。",
+    "prompt_template": "{主題}を{素材・画風}で表現する。スライド内は{配置}、画像内の被写体は{構図}、背景は{透明・不透明}。文字領域は{位置}。光は{方向と硬さ}。",
+    "background_policy": "使用場所ごとに合意し、透明指定は実際のalphaと合成後の縁を確認する。",
+    "avoid": [
+      "画像への文字の焼き込み",
+      "根拠のないデータ図の生成"
+    ]
+  },
+  "writing_rules": [
+    "見出しでそのページの要点を伝える。",
+    "架空の値には架空データと表示する。",
+    "初出の専門語に短い説明を付ける。"
+  ],
+  "quality_checks": [
+    "数値と元資料を照合する。",
+    "ブラウザで日本語の改行と画像の縁を見る。",
+    "画像の位置と背景の合意を確認する。"
+  ],
+  "preferred_contexts": [
+    "大学の講義",
+    "短い調査結果の説明"
+  ],
+  "avoid_contexts": [],
+  "decisions": [
+    {
+      "choice": "数字の隣に単位と観測条件を置く。",
+      "reason": "読み手が何の数字か判断できるようにする。"
+    }
+  ],
+  "approval_note": "これは未承認の例。実際の保存では、保存対象を利用者が確認してからtrueに変更する。"
+}

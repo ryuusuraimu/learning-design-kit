@@ -1,0 +1,4 @@
+interface:
+  display_name: "Learning Design"
+  short_description: "Evidence-aware layouts and Japanese typography"
+  default_prompt: "Use $learning-design to improve the clarity, Japanese writing, and layout of my learning content."
