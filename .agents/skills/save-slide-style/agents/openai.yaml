@@ -1,4 +1,4 @@
 interface:
   display_name: "Save Slide Style"
-  short_description: "Save approved design choices as a personal skill"
-  default_prompt: "Use $save-slide-style to turn the slide design choices I approved into an independent reusable skill."
+  short_description: "Save a personal style with a research-first workflow"
+  default_prompt: "Use $save-slide-style to save the design choices I approved as an independent skill that preserves the interview and research workflow."

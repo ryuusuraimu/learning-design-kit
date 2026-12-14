@@ -63,6 +63,7 @@ HTMLの表示確認、文字のはみ出し確認、数値と元資料の照合�
 Fiorella, L., & Mayer, R. E. (2021). Principles for Reducing Extraneous Processing in Multimedia Learning. In R. E. Mayer & L. Fiorella (Eds.), *The Cambridge Handbook of Multimedia Learning* (3rd ed., pp. 185–198). Cambridge University Press.
 
 - [出版社の章概要と書誌](https://doi.org/10.1017/9781108894333.019)
+- [出版社の章ページへ直接移動](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-reducing-extraneous-processing-in-multimedia-learning/F29A19FCD34C542806F736E0661C05F5)
 - 公開されている著者の章概要で、各原則の定義を確認した。書籍の有料本文全体を確認したという意味ではない。
 
 ### E2　主張と根拠を示すスライド
@@ -70,6 +71,7 @@ Fiorella, L., & Mayer, R. E. (2021). Principles for Reducing Extraneous Processi
 Garner, J. K., & Alley, M. P. (2013). How the Design of Presentation Slides Affects Audience Comprehension: A Case for the Assertion–Evidence Approach. *International Journal of Engineering Education, 29*(6), 1564–1579.
 
 - [著者所属機関が公開する論文本文](https://writing.engr.psu.edu/ae_comprehension.pdf)
+- [出版社が公開する論文本文](https://www.ijee.ie/articles/Vol29-6/23_ijee2791ns.pdf)
 - 研究は見出し、図、文字の配置などを組み合わせて比較している。個別要素の効果量として引用しない。
 
 ### E3　例題学習と想起練習

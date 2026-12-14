@@ -83,6 +83,8 @@ class SaveStyleTests(unittest.TestCase):
         (self.project / "slides.html").write_text("PRIVATE DECK CONTENT", encoding="utf-8")
         (self.project / "chat.log").write_text("PRIVATE CHAT CONTENT", encoding="utf-8")
         (self.project / "original.png").write_bytes(b"PRIVATE IMAGE CONTENT")
+        (self.project / "BRIEF.md").write_text("PRIVATE CURRENT BRIEF", encoding="utf-8")
+        (self.project / "RESEARCH.md").write_text("PRIVATE CURRENT RESEARCH", encoding="utf-8")
         target = save_style.save_style(self.profile_file, self.project)
         self.assertEqual(target, self.project / ".agents" / "skills" / "personal-clear-seminar")
         self.assertEqual(
@@ -91,26 +93,34 @@ class SaveStyleTests(unittest.TestCase):
              "references/image-prompts.md", "references/usage.md"},
         )
         saved = json.loads((target / "references/style.json").read_text(encoding="utf-8"))
-        self.assertEqual(saved["name"], "personal-clear-seminar")
-        self.assertEqual(saved["design"], sample_profile()["design"])
+        expected_profile = sample_profile()
+        expected_profile["name"] = "personal-clear-seminar"
+        self.assertEqual(saved, expected_profile)
         all_text = "\n".join(path.read_text(encoding="utf-8") for path in target.rglob("*") if path.is_file())
-        for prohibited in ("PRIVATE DECK CONTENT", "PRIVATE CHAT CONTENT", "PRIVATE IMAGE CONTENT", str(self.base)):
-            self.assertNotIn(prohibited, all_text)
-        self.assertIn("初回", all_text)
-        self.assertIn("質問", all_text)
-        for step in ("構成", "試作", "制作", "ブラウザ検証", "保存を提案"):
-            self.assertIn(step, all_text)
-        skill_text = (target / "SKILL.md").read_text(encoding="utf-8")
-        for inherited_requirement in (
-            "すべて分かる場合も", "回答を待つ", "スタイルが今回の目的に合うか",
-            "内蔵Nano Banana", "Nano Banana 3", "実際のモデル名と利用可否",
-            "合意済みの方針", "使用ページ", "スライド内の配置", "画像内の被写体位置",
-            "透過か不透明か", "合意を待って", "配置はおまかせ",
-            "アルファ（alpha）値", "透明な画素", "市松模様", "明暗の異なる背景",
-            "編集可能なHTMLまたはSVG", "今回の目的に合わせて調整",
-            "他のAIや環境", "元のリポジトリのスクリプトには依存しない",
+        for prohibited in (
+            "PRIVATE DECK CONTENT", "PRIVATE CHAT CONTENT", "PRIVATE IMAGE CONTENT",
+            "PRIVATE CURRENT BRIEF", "PRIVATE CURRENT RESEARCH", str(self.base),
         ):
-            self.assertIn(inherited_requirement, skill_text)
+            self.assertNotIn(prohibited, all_text)
+
+    def test_workflow_orders_clarification_and_research_before_design_and_prototyping(self) -> None:
+        files = save_style.build_skill_files(sample_profile())
+        phases = re.findall(r"^## (\d+)\. (.+)$", files["SKILL.md"], flags=re.MULTILINE)
+        self.assertEqual([number for number, _ in phases], ["1", "2", "3", "4", "5", "6"])
+        # These are workflow roles, not snapshots of the wording within a phase.
+        # Moving design or prototyping ahead of research must fail this contract.
+        required_order = (r"用途.*確認", r"回答.*確認", r"調査", r"根拠.*設計", r"試作.*検証", r"保存")
+        for (_, heading), role in zip(phases, required_order):
+            self.assertRegex(heading, role)
+        # Reference guides must lead back to the complete workflow after a move.
+        for reference in ("references/design.md", "references/usage.md"):
+            links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", files[reference])
+            resolved = {
+                os.path.normpath(os.path.join(os.path.dirname(reference), link)).replace(os.sep, "/")
+                for link in links
+            }
+            self.assertIn("SKILL.md", resolved)
+            self.assertTrue(resolved.issubset(files))
 
     def test_validate_only_checks_without_creating_any_directories(self) -> None:
         target = save_style.save_style(self.profile_file, self.project, validate_only=True)

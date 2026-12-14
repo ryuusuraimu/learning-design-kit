@@ -1,13 +1,17 @@
 ---
 name: learning-design
-description: Designs clear, distinctive Japanese learning materials using learning-science principles, visual hierarchy, Japanese typography, and purposeful imagery. Use for slides, instructional web pages, handouts, explanations, and design reviews.
+description: Designs Japanese learning materials from clarified goals and researched content, using learning-science principles, purposeful typography, visual hierarchy, and imagery. Use for slides, instructional web pages, handouts, explanations, and design reviews.
 ---
 
 # Learning Design
 
 ## 読み手から始める
 
-独立して使う時は、最初に用途、対象者、学習目標、希望する雰囲気、利用時間を質問する。既存の制作ヒアリングから呼ばれた時はその回答を引き継ぐ。
+独立して新しい資料を作る時は、最初に具体的な目的、扱う内容、対象者の既知知識、利用場面、時間、表現の希望を質問する。[質問と進行](../slide-studio/references/interview.md)に従い、回答を整理して、目的や論点が曖昧なら必要な追加質問をする。形式と見た目の希望だけで設計に進まない。
+
+既存の制作手順から呼ばれた時はBRIEF、RESEARCH、CONTENT_PLANを引き継ぐ。未作成または内容が足りない場合は、[調査](../slide-studio/references/research.md)と[情報の選択](../slide-studio/references/content-design.md)へ戻る。今回の題材に対する調査は、学習科学の参考文献を読むだけでは完了しない。
+
+既存のレイアウトや見出しだけの修正では、必要な目的と根拠を参照して直す。新しい主張や数値を追加する場合は、その部分を調べる。解決済みの全工程を繰り返す必要はない。
 
 伝える内容の正確性、学習に必要な説明、視覚的な魅力を一緒に設計する。本人の好みと読み手に必要な表現が違う場合、選択肢と理由を短く示す。
 
@@ -21,6 +25,8 @@ description: Designs clear, distinctive Japanese learning materials using learni
 | 独創性、画像、素材、光、構図 | [art-direction.md](references/art-direction.md) |
 
 ## 設計する
+
+BRIEFの目的と対象者、RESEARCHの根拠と限界、CONTENT_PLANの必須・補助・配布補足・除外を起点にする。情報量、タイポグラフィ、図解、生成画像の素材、全体のスタイルを、この内容から導く。既存の好きな見た目へ情報を無理に合わせない。
 
 各画面で、読み手が最初に見る場所と、その次に読む情報を決める。主役は結論、データ、写真、図解など内容に合わせて選ぶ。情報の重要度が見た目にも表れるようにする。
 
