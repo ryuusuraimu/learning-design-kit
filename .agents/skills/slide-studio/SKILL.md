@@ -1,6 +1,6 @@
 ---
 name: slide-studio
-description: Creates personalized Japanese HTML slides in Antigravity through an adaptive interview, deep source research, evidence-based content selection, typography, Nano Banana assets, and verified previews. Use for lectures, research talks, proposals, slide design, and AI slide workshops.
+description: Creates personalized Japanese HTML and editable presentation slides in Antigravity through an adaptive interview, deep source research, evidence-based content selection, typography, Nano Banana assets, and verified previews. Use for lectures, research talks, proposals, slide design, and AI slide workshops.
 ---
 
 # Slide Studio
@@ -65,6 +65,8 @@ description: Creates personalized Japanese HTML slides in Antigravity through an
 
 [学習デザイン](../learning-design/SKILL.md)、[日本語と文字組み](../learning-design/references/japanese.md)、[アートディレクション](../learning-design/references/art-direction.md)を読む。学習科学を説明する時は[根拠と適用範囲](../learning-design/references/evidence.md)を確認する。
 
+[投影スライドの品質基準](../learning-design/references/visual-quality.md)を必ず読む。各ページの実際の日本語、文字量の目標、視線の順序、文字サイズ、構図を試作前に決める。通常の投影ページは見出し込み40〜100文字を出発点とし、120文字超は再編集する。例外は目的に必要な理由を記録する。16:9 PPTXの本文24〜32ptを初期値とし、20pt未満に縮めて詰める場合は修正する。数値は編集上の目安であり、科学的な最適値ではない。詳細手順や内部記録は配布資料に分け、必要な説明・条件は残す。
+
 `DESIGN.md`に次を、対応する目的・情報・調査結果と選択理由を添えて記録する。
 
 - 情報量。聞き手の既知知識、単独で読める必要性、主張に必要な前提、時間からページを分ける。
@@ -85,15 +87,17 @@ Antigravity内蔵Nano Bananaを標準にし、希望モデルはNano Banana 3と
 
 ## 7. 試作を見てから仕上げる
 
-目的、内容、必要な根拠、設計がそろってから代表ページを試作する。同じ内容の2案程度を、文字の主従や画像配置が比較できる形で示す。無料枠を考慮し、画像は必要な案だけ生成する。
+目的、内容、必要な根拠、設計がそろってから代表ページを試作する。同じ内容で視覚方向が異なる2案程度を実際に表示する。指定済みの方向があれば表紙・説明・操作などの代表2〜3枚を試作する。方向性の選択または具体的な委任を記録してから量産する。色違いだけ、デザイン名だけで比較を済ませない。無料枠を考慮し、画像は必要な案だけ生成する。
 
 選ばれた方向で全体を制作する。[HTMLと出力](references/production.md)を読み、`assets/deck-shell.html`を動作の土台として使える。全資料へ同じ見た目を固定しない。
 
-出力は `index.html`、`assets/` と、BRIEF、RESEARCH、CONTENT_PLAN、OUTLINE、DESIGN、VISUAL_PLAN、REVIEWの記録。HTMLはローカルで開ける形にし、実行時CDN、API、外部デザインサービスを必須にしない。文字、数値、正確な図表は編集可能なHTML・SVGに保つ。
+出力形式は利用者の指定を優先する。HTMLでは `index.html` と `assets/`、編集可能なPPTXを希望された場合はPPTX向けに組版し、文字・正確な図表を編集可能にする。共通して、BRIEF、RESEARCH、CONTENT_PLAN、OUTLINE、DESIGN、VISUAL_PLAN、REVIEWの記録を残す。HTMLはローカルで開ける形にし、実行時CDN、API、外部デザインサービスを必須にしない。文字、数値、正確な図表は各形式で編集可能に保つ。
 
 ## 8. 根拠と実物を確認する
 
 [レビュー](references/review.md)に従い、採用した主張と根拠、要点の省略、全ページの表示、改行、画像の縁、余白、操作、PDF印刷を確認する。透明画像はリポジトリルートの `scripts/check_asset.py`でalphaを検査し、明暗の背景でも見る。
+
+完成品を全ページ実際にレンダリングし、文字量、視線、タイポグラフィ、構図、内容の正確さを別々に判定する。HTMLの合格をPPTXの合格にしない。技術検査の合格だけで完成としない。問題は修正して再表示し、解決不能なら未検証の草案として渡す。
 
 未確認の資料、実行できない表示、使ったと確認できないモデルは未確認と記録する。ユーザーの目的に合うか、デザインに納得したか、学習成果が出たかはそれぞれ別に確かめる。
 

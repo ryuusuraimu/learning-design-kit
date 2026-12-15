@@ -21,10 +21,13 @@ description: Designs Japanese learning materials from clarified goals and resear
 | --- | --- |
 | 学習科学の根拠と限界 | [evidence.md](references/evidence.md) |
 | 比較・図解・例題・演習の配置 | [layout-patterns.md](references/layout-patterns.md) |
+| 投影品質、文字量、構図、試作と評価 | [visual-quality.md](references/visual-quality.md) |
 | 日本語、書体、改行、和欧混植 | [japanese.md](references/japanese.md) |
 | 独創性、画像、素材、光、構図 | [art-direction.md](references/art-direction.md) |
 
 ## 設計する
+
+[投影スライドの品質基準](references/visual-quality.md)を読む。各画面の実際の文章、文字量とサイズ、視線順序、構図を決め、量産前に代表ページの実物を確認する。
 
 BRIEFの目的と対象者、RESEARCHの根拠と限界、CONTENT_PLANの必須・補助・配布補足・除外を起点にする。情報量、タイポグラフィ、図解、生成画像の素材、全体のスタイルを、この内容から導く。既存の好きな見た目へ情報を無理に合わせない。
 
