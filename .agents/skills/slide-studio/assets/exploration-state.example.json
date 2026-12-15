@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "mode": "standard",
   "compact_agreement": null,
   "content_revision": "c01",
@@ -7,14 +7,51 @@
     "round": "r01",
     "content_revision": "c01",
     "candidates": [
-      {"id": "A", "direction": "Swiss Modern", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
-      {"id": "B", "direction": "Editorial", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
-      {"id": "C", "direction": "Dark Cinematic", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
-      {"id": "D", "direction": "Visual Infographic", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""}
+      {
+        "id": "A",
+        "direction": "未定：テーマから発明する",
+        "status": "planned",
+        "source": "native",
+        "path": null,
+        "reviewed": false,
+        "model_actual": "unknown",
+        "note": ""
+      },
+      {
+        "id": "B",
+        "direction": "未定：テーマから発明する",
+        "status": "planned",
+        "source": "native",
+        "path": null,
+        "reviewed": false,
+        "model_actual": "unknown",
+        "note": ""
+      },
+      {
+        "id": "C",
+        "direction": "未定：テーマから発明する",
+        "status": "planned",
+        "source": "native",
+        "path": null,
+        "reviewed": false,
+        "model_actual": "unknown",
+        "note": ""
+      },
+      {
+        "id": "D",
+        "direction": "未定：テーマから発明する",
+        "status": "planned",
+        "source": "native",
+        "path": null,
+        "reviewed": false,
+        "model_actual": "unknown",
+        "note": ""
+      }
     ],
     "approval": null
   },
   "body": null,
   "design": null,
-  "plan": null
+  "plan": null,
+  "final_content_revision": null
 }

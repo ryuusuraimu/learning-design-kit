@@ -4,7 +4,7 @@
 
 スキル自身は画像APIではない。現在のAntigravityエージェントで実際に利用できる内蔵画像生成を使用する。希望はNano Banana。モデル名、画像返却方法、参照画像の可否、枠の残りは環境から確認し、不明は不明。架空の関数名・MCP・APIキー・課金処理を作らない。
 
-1. 指示前に、利用者が合意したタイトル・情報、候補の方向、画像の用途、ローカル保存先を確定。
+1. 指示前に、利用者が合意したコンセプト・仮タイトル、候補の創作仮説、画像の用途、ローカル保存先を確定。
 2. A〜Dの個別プロンプトを保存し、候補につき1枚を内蔵機能で生成。複数同時実行の対応は確認できた時だけ利用。4枚を1枚のコラージュにしない。
 3. 実際に返った画像を開き、候補のファイルと対応付ける。横長16:9を指定し、比率がおかしい場合は歪めず再生成または余白で調整。生成日時、実行モデル（不明ならunknown）、参照、方法、結果、文字崩れを記録。
 4. ワークスペースの `outputs/<project-name>/design-exploration/<phase>/<round>/<id>.<実拡張子>` に保存。PNG推奨だがJPEG/WebP等をPNGに偽装しない。ローカル保存できない場合、利用者に実物の保存・配置を頼む。
@@ -14,20 +14,23 @@
 
 ## プロンプトの組み立て
 
-候補ごとに次のスロットを実際の内容で埋める。空欄や「おしゃれ」だけで渡さない。
+毎回テーマから独立したプロンプトを発明する。以下は記述する情報の契約であり、構図テンプレートではない。具体的な美術表現は候補に応じて必要な分だけ指示する。全案に余白率、画像位置、固定グリッド、配色、書体名、スタイル分類や画風を強制しない。抽象的な「高品質」だけで済ませず、候補固有のコンセプトと視覚的な狙いを伝える。
 
 ```text
-用途：大学の投影発表。聞き手［対象］、見た人に［到達点］を理解してほしい。
-制作物：16:9の単一のプレゼンテーション画面（デザイン検討用、高解像度）。
-確定原稿：［タイトル、本文、ラベル、数値、単位、注記。候補間で固定］。
-伝達優先順：［主役 → 根拠 → 必要な補足］。
-今回の案：［方向性・その理由／具体的な構図／色の役割／文字階層／図の扱い／余白］。
-参照：［本文探索では承認した表紙画像を添付し、継承する点・変更する点を指定］。
-投影：日本語の可読性を優先し、必要な注記まで大きく見せる。
-禁止：追加の文言・数字・ロゴ、装飾目的の枠、擬似UI、意味のない英語、文字の埋め合わせ。
-正確な文字描画が難しければ、対応する文字領域を残す。数値と図を捏造しない。
-出力：他候補を含めない単一画像。
+あなたはこのテーマのクリエイティブディレクターです。
+テーマ・対象・印象：[何を、誰に、どう感じ理解してほしいか]
+この案だけのクリエイティブ仮説：[テーマから導いた解釈、視覚的な狙い]
+参考：[観察した原理や素材。作品の複製はしない]
+自由に探索してください。コンセプトにふさわしい造形、構図、
+タイポグラフィ、素材、写真・図解などの表現と、その組み合わせを発明してください。
+他の候補と同じ見た目に揃える必要はありません。
+表示する共通仮文言：[短い題名／本文。まだ正式原稿ではない]
+本文探索の場合のみ：[承認表紙の画像を参照。世界観を継承し、構図は大胆に変えてよい]
+出力：16:9の単一のスライドデザイン見本。投影で主役が読めること。
+未確認の事実、数値、文言、実在ロゴを付け足さない。
 ```
+
+生成後、実画像が仮説に応えているか批評する。全案が同型ならプロンプトの制約を減らし、別の解釈を作る。色違いを多様性と数えない。禁止リストは原則として虚偽・誤認・無意味な要素に限定し、技法そのものは一律禁止しない。本文の比較では共通サンプルを固定する。
 
 ## 比較と状態の保存
 
@@ -40,6 +43,7 @@ Pythonが既に使える環境のみ、リポジトリルートで次を使用�
 ```bash
 python3 scripts/exploration.py outputs/my-deck --gate cover
 python3 scripts/exploration.py outputs/my-deck --gate body
+python3 scripts/exploration.py outputs/my-deck --gate design
 python3 scripts/exploration.py outputs/my-deck --gate production
 python3 scripts/exploration.py outputs/my-deck --gallery cover
 ```
@@ -50,11 +54,13 @@ python3 scripts/exploration.py outputs/my-deck --gallery cover
 
 ### 状態記録のフィールド
 
+新規はschema_version 2。デザイン承認時には正式原稿がなくてよい。正式内容を確定・変更したら state と plan の final_content_revision を実際の版に合わせ、plan の承認を取り直す。旧schema 1は既存案件向けに引き続き検査可能。
+
 - `mode` は standard (内蔵4+4) または compact (合意した代替・2〜4案)。後者は `compact_agreement: {"user_approved": true, "reason": "実際に合意した理由"}` を記録。
-- `content_revision` は比較用原稿の版（c01等）。内容を変更したら新しい版・必要な比較ラウンドへ移る。旧状態を別ファイルで保持する。
+- `content_revision` は比較用仮原稿・コンセプトの版（c01等）。仮原稿・コンセプトを変えたら新しい版・必要な比較ラウンドへ移る。正式原稿は別版とし、単なる内容修正で探索をやり直さない。旧状態を別ファイルで保持する。
 - 各ラウンドの候補: `id` (A〜D)、direction、status (planned/failed/ready)、source (native/teacher/html)、path (プロジェクト相対)、reviewed、model_actual、note。readyは実物の確認後のみ。nativeの場合は実際に内蔵生成した画像のみとする。HTML候補は実物表示を確認。
 - 採用時に `approval` に round、id、sha256（実ファイルのハッシュ）、user_approved、reason を記す。計算手段がない場合はハッシュを捏造せず手動確認とする。本文ラウンドの `cover_ref` は採用表紙の round、id、sha256 の3項目。
-- `design` は revision、content_revision、cover_ref、body_ref、user_approved、reason、files（選択したファイル相対パス→SHA-256の対応表）。最低限 DESIGN.md、design-system/tokens.css、design-system/layouts.css、design-system/prototype.html を含める。試作は実際に表示する。外部素材やCSSを伴う場合は承認した対象をfilesへ追加。
-- `plan` は revision、content_revision、design_revision、user_approved、reason、files（最低限 SLIDE_PLAN.md と OUTLINE.md。詳細原稿を別ファイルにした場合はそれも追加）。
+- `design` は revision、content_revision、cover_ref、body_ref、user_approved、reason、files（選択したファイル相対パス→SHA-256の対応表）。schema_version 2では CREATIVE_DIRECTION.md、DESIGN_SAMPLE.md に加え、最低限 DESIGN.md、design-system/tokens.css、design-system/layouts.css、design-system/prototype.html を含める。試作は実際に表示する。外部素材やCSSを伴う場合は承認した対象をfilesへ追加。
+- `plan` は revision、content_revision、design_revision、user_approved、reason、files（最低限 SLIDE_PLAN.md と OUTLINE.md。schema_version 2では RESEARCH.md と CONTENT_PLAN.md も必要。詳細原稿を別ファイルにした場合はそれも追加）。
 
 これらの値は実際の成果物と学生の承認を記録するためのもの。自動検査で拒否された場合は、原因を直すか未確認状態に戻し、値だけを書き換えて通過しない。

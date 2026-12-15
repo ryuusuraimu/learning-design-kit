@@ -46,12 +46,13 @@ class ExplorationTests(unittest.TestCase):
     def production(self):
         self.body()
         filenames = ["DESIGN.md", "design-system/tokens.css", "design-system/layouts.css",
-                     "design-system/prototype.html"]
+                     "design-system/prototype.html", "CREATIVE_DIRECTION.md", "DESIGN_SAMPLE.md"]
         self.state["design"] = dict(revision="d01", content_revision="c01", user_approved=True, reason="yes",
             cover_ref=revision_ref(self.state["cover"]), body_ref=revision_ref(self.state["body"]),
             files={f: self.write(f) for f in filenames})
-        self.state["plan"] = dict(revision="p01", content_revision="c01", design_revision="d01",
-            user_approved=True, reason="yes", files={f: self.write(f) for f in ["OUTLINE.md", "SLIDE_PLAN.md"]})
+        self.state["final_content_revision"] = "f01"
+        self.state["plan"] = dict(final_content_revision="f01", revision="p01", content_revision="c01", design_revision="d01",
+            user_approved=True, reason="yes", files={f: self.write(f) for f in ["OUTLINE.md", "SLIDE_PLAN.md", "CONTENT_PLAN.md", "RESEARCH.md"]})
 
     def test_example_is_unapproved(self):
         validate(self.root, self.state)
@@ -130,6 +131,50 @@ class ExplorationTests(unittest.TestCase):
         self.state["design"]["files"].pop("design-system/prototype.html")
         with self.assertRaises(Invalid):
             validate(self.root, self.state, "production")
+
+    def test_design_before_content(self):
+        self.production()
+        for name in ("RESEARCH.md", "CONTENT_PLAN.md", "OUTLINE.md", "SLIDE_PLAN.md"):
+            (self.root / name).unlink()
+        self.state["plan"] = None
+        self.state["final_content_revision"] = None
+        validate(self.root, self.state, "design")
+        with self.assertRaises(Invalid):
+            validate(self.root, self.state, "production")
+
+    def test_design_gate_needs_approval(self):
+        self.body()
+        with self.assertRaises(Invalid):
+            validate(self.root, self.state, "design")
+
+    def test_final_content_does_not_invalidate_design(self):
+        self.production()
+        self.state["plan"] = None
+        self.state["final_content_revision"] = "f02"
+        validate(self.root, self.state, "design")
+
+    def test_stale_final_content_rejected(self):
+        self.production()
+        self.state["final_content_revision"] = "f02"
+        with self.assertRaises(Invalid):
+            validate(self.root, self.state, "production")
+
+    def test_research_required_for_production(self):
+        self.production()
+        self.state["plan"]["files"].pop("RESEARCH.md")
+        with self.assertRaises(Invalid):
+            validate(self.root, self.state, "production")
+
+    def test_legacy_state_supported(self):
+        self.production()
+        self.state["schema_version"] = 1
+        self.state.pop("final_content_revision")
+        self.state["plan"].pop("final_content_revision")
+        for name in ("RESEARCH.md", "CONTENT_PLAN.md"):
+            self.state["plan"]["files"].pop(name)
+        for name in ("CREATIVE_DIRECTION.md", "DESIGN_SAMPLE.md"):
+            self.state["design"]["files"].pop(name)
+        validate(self.root, self.state, "production")
 
     def test_path_traversal(self):
         self.ready("cover")

@@ -146,7 +146,7 @@ def approved_files(root, value, required, prefix):
 def validate(root, state, gate=None):
     root = root.resolve()
     state = obj(state, "state")
-    require(type(state.get("schema_version")) is int and state["schema_version"] == 1, "invalid schema version")
+    require(type(state.get("schema_version")) is int and state["schema_version"] in (1, 2), "invalid schema version")
     require(state.get("mode") in ("standard", "compact"), "invalid mode")
     identifier(state.get("content_revision"), "content_revision")
     if state["mode"] == "compact":
@@ -157,25 +157,28 @@ def validate(root, state, gate=None):
     if gate == "cover" and state.get("body") is None:
         return
     if state.get("body") is None:
-        require(gate not in ("body", "production"), "body round missing")
+        require(gate not in ("body", "design", "production"), "body round missing")
         require(state.get("design") is None and state.get("plan") is None, "downstream without body")
         return
-    body, _ = validate_round(root, state, "body", approved=gate in ("body", "production") or bool(state.get("design")))
+    body, _ = validate_round(root, state, "body", approved=gate in ("body", "design", "production") or bool(state.get("design")))
     require(body.get("cover_ref") == revision_ref(cover), "body refers to stale cover approval")
     if state.get("design") is None:
-        require(gate != "production", "design system missing")
+        require(gate not in ("design", "production"), "design system missing")
         require(state.get("plan") is None, "plan without design")
         return
     design = approved_files(root, state["design"],
                             ["DESIGN.md", "design-system/tokens.css", "design-system/layouts.css",
-                             "design-system/prototype.html"], "design")
+                             "design-system/prototype.html"] + (["CREATIVE_DIRECTION.md", "DESIGN_SAMPLE.md"] if state["schema_version"] == 2 else []), "design")
     require(design.get("content_revision") == state["content_revision"], "stale design content")
     require(design.get("cover_ref") == revision_ref(cover)
             and design.get("body_ref") == revision_ref(body), "design refers to stale selection")
     if state.get("plan") is None:
         require(gate != "production", "slide plan missing")
         return
-    plan = approved_files(root, state["plan"], ["SLIDE_PLAN.md", "OUTLINE.md"], "plan")
+    plan = approved_files(root, state["plan"], ["SLIDE_PLAN.md", "OUTLINE.md"] + (["RESEARCH.md", "CONTENT_PLAN.md"] if state["schema_version"] == 2 else []), "plan")
+    if state["schema_version"] == 2:
+        identifier(state.get("final_content_revision"), "final_content_revision")
+        require(plan.get("final_content_revision") == state["final_content_revision"], "stale final content")
     require(plan.get("content_revision") == state["content_revision"]
             and plan.get("design_revision") == design["revision"], "stale slide plan")
 
@@ -212,7 +215,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--gate", choices=("cover", "body", "production"))
+    group.add_argument("--gate", choices=("cover", "body", "design", "production"))
     group.add_argument("--gallery", choices=("cover", "body"))
     args = parser.parse_args()
     try:
