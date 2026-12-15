@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "mode": "standard",
+  "compact_agreement": null,
+  "content_revision": "c01",
+  "cover": {
+    "round": "r01",
+    "content_revision": "c01",
+    "candidates": [
+      {"id": "A", "direction": "Swiss Modern", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
+      {"id": "B", "direction": "Editorial", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
+      {"id": "C", "direction": "Dark Cinematic", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""},
+      {"id": "D", "direction": "Visual Infographic", "status": "planned", "source": "native", "path": null, "reviewed": false, "model_actual": "unknown", "note": ""}
+    ],
+    "approval": null
+  },
+  "body": null,
+  "design": null,
+  "plan": null
+}

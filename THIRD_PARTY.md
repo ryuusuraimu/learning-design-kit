@@ -37,3 +37,7 @@ AI生成物の利用では、使用したサービスの条件と、含まれる
 Antigravity、Gemini、Nano Bananaなどの名称は、利用する機能や環境の説明に使っています。Googleの公式教材や認定製品を示すものではありません。
 
 希望する内蔵画像生成モデルはNano Banana 3です。実際のモデル名や利用可否は環境で確認し、別の方法で作った成果にその名前を付けません。Antigravity上での実制作・画像生成は未検証です。詳細は [互換性](docs/compatibility.md) と [検証記録](docs/validation.md) を参照してください。
+
+## v0.4.0の設計参考
+
+[設計調査と採用判断](docs/design-research.md)に参照先と反映方法を記載。Stitch Skills、Slidev、Playwrightは設計上の参考であり、外部コード・素材の同梱や実行時依存はない。
